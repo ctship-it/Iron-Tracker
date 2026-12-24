@@ -34,13 +34,7 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #070b14;
-      color: #f1f5f9;
-      overscroll-behavior-y: none;
-    }
-    /* Custom sleek range slider for mobile thumbs */
+    /* Custom sleek range slider for mobile thumbs (thumb-only drag prevents accidental scroll jumps) */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -48,26 +42,32 @@
       border-radius: 9999px;
       background: #1e293b;
       outline: none;
+      pointer-events: none;
+      touch-action: pan-y;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #10b981;
       border: 3px solid #0f172a;
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #10b981;
       border: 3px solid #0f172a;
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
     }
     /* Hide scrollbars on horizontal pill bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -1055,8 +1055,12 @@
                 <span class="text-sm font-bold text-white">${f.name}</span>
                 <span id="q-qty-${k}" class="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md tabular-nums">${qty} ${f.unit}</span>
               </div>
-              <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${qty}"
-                oninput="updateQuickCalc('${k}', this.value)" class="w-full" />
+              <div class="flex items-center gap-2.5 pr-8">
+                <button onclick="stepQuickCalc('${k}', -${f.step})" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm active:scale-95 transition shrink-0">−</button>
+                <input id="q-rng-${k}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${qty}"
+                  oninput="updateQuickCalc('${k}', this.value)" class="flex-1 min-w-0" />
+                <button onclick="stepQuickCalc('${k}', ${f.step})" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm active:scale-95 transition shrink-0">+</button>
+              </div>
               <div id="q-mac-${k}" class="flex items-center justify-between text-[11px] font-semibold text-slate-400 tabular-nums">
                 <span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span>
                 <span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span>
@@ -1085,8 +1089,12 @@
                         <span class="text-sm font-bold text-slate-100">${f.name}</span>
                         <span id="m-qty-${uid}" class="text-xs font-extrabold text-emerald-400 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded-lg tabular-nums">${item.qty} ${f.unit}</span>
                       </div>
-                      <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${item.qty}"
-                        oninput="updateMealSlider(${mIdx}, ${iIdx}, this.value)" class="w-full" />
+                      <div class="flex items-center gap-2.5 pr-8">
+                        <button onclick="stepMealSlider(${mIdx}, ${iIdx}, -${f.step})" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm active:scale-95 transition shrink-0">−</button>
+                        <input id="m-rng-${uid}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${item.qty}"
+                          oninput="updateMealSlider(${mIdx}, ${iIdx}, this.value)" class="flex-1 min-w-0" />
+                        <button onclick="stepMealSlider(${mIdx}, ${iIdx}, ${f.step})" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm active:scale-95 transition shrink-0">+</button>
+                      </div>
                       <div id="m-mac-${uid}" class="flex items-center justify-between text-[11px] font-semibold text-slate-400 tabular-nums">
                         <span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span>
                         <span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span>
@@ -1175,6 +1183,15 @@
       if (totEl) totEl.innerHTML = renderDietTotalsInner(getDietTotals());
     }
 
+    function stepMealSlider(mIdx, iIdx, delta) {
+      const item = state.dietPlans[state.activeDietPlan].meals[mIdx].items[iIdx];
+      const f = FOOD_DB[item.food];
+      const next = Math.min(f.max, Math.max(f.min, Math.round((item.qty + delta) * 10) / 10));
+      const rng = document.getElementById(`m-rng-${mIdx}-${iIdx}`);
+      if (rng) rng.value = next;
+      updateMealSlider(mIdx, iIdx, next);
+    }
+
     function updateQuickCalc(key, val) {
       const qty = parseFloat(val);
       state.quickCalc[key] = qty;
@@ -1187,6 +1204,15 @@
       if (mEl) mEl.innerHTML = `<span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span><span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span><span>F: <b class="text-slate-200">${m.f.toFixed(1)}g</b></span><span class="text-emerald-400 font-bold">${Math.round(m.cal)} cal</span>`;
       const totEl = document.getElementById('diet-totals-grid');
       if (totEl) totEl.innerHTML = renderDietTotalsInner(getDietTotals());
+    }
+
+    function stepQuickCalc(key, delta) {
+      const f = FOOD_DB[key];
+      const cur = state.quickCalc[key] || 0;
+      const next = Math.min(f.max, Math.max(f.min, Math.round((cur + delta) * 10) / 10));
+      const rng = document.getElementById('q-rng-' + key);
+      if (rng) rng.value = next;
+      updateQuickCalc(key, next);
     }
 
     function resetDietPlan() {
