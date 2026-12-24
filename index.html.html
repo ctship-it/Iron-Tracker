@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Iron &amp; Macro Tracker (52-Week Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0c1322',
+              950: '#070b14'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070b14;
+      color: #f1f5f9;
+      overscroll-behavior-y: none;
+    }
+    /* Custom sleek range slider for mobile thumbs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      cursor: pointer;
+    }
+    /* Hide scrollbars on horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Numeric inputs without spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-emerald-500/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2v4H3v-4zm16 0h2v4h-2v-4zM6 7h2v10H6V7zm10 0h2v10h-2V7zM8 12h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">IRON &amp; MACRO</h1>
+          <p id="header-subtitle" class="text-[11px] font-medium text-emerald-400">52-Week PPL Progressive Overload</p>
+        </div>
+      </div>
+      <div id="save-indicator" class="text-[11px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        Saved
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app-content" class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Dynamic tab content rendered here -->
+  </main>
+
+  <!-- Floating Rest Timer Bar -->
+  <div id="rest-timer-bar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md z-40 bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl p-3 shadow-2xl shadow-black/70">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+          <svg class="w-5 h-5 text-emerald-400 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Rest Timer</div>
+          <div id="timer-display" class="text-2xl font-black tabular-nums text-white leading-none">02:00</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="timer-toggle-btn" onclick="toggleRestTimer()" class="px-2.5 py-2 rounded-xl bg-emerald-500 text-slate-950 active:scale-95 text-xs font-extrabold transition">Pause</button>
+        <button onclick="addTimerSeconds(15)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold text-emerald-400 transition">+15s</button>
+        <button onclick="resetRestTimer()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold text-slate-300 transition">Reset</button>
+        <button onclick="closeRestTimer()" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" aria-label="Close timer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+      <div id="timer-progress" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-full shadow-xl shadow-emerald-500/25 transition-all">
+    Action completed
+  </div>
+
+  <!-- Custom Confirmation Modal (replaces alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="modal-message" class="text-sm text-slate-400 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 transition">Cancel</button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (5 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-2 pb-safe">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1 py-2">
+      <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2v4H3v-4zm16 0h2v4h-2v-4zM6 7h2v10H6V7zm10 0h2v10h-2V7zM8 12h8"/>
+        </svg>
+        <span class="text-[10px] font-bold">Workout</span>
+      </button>
+      <button onclick="switchTab('diet')" id="nav-diet" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <span class="text-[10px] font-bold">Diet</span>
+      </button>
+      <button onclick="switchTab('travel')" id="nav-travel" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+        </svg>
+        <span class="text-[10px] font-bold">Travel</span>
+      </button>
+      <button onclick="switchTab('weighin')" id="nav-weighin" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Weigh-In</span>
+      </button>
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Dashboard</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. STATIC PROGRAM DATA (52-WEEK CALENDAR, 7-DAY PPL, FOOD DB, MEAL PLANS)
+    // =========================================================================
+    const MONTHS = [
+      { id: 1,  code: 'M1',  name: 'Jan', weeks: [1, 2, 3, 4] },
+      { id: 2,  code: 'M2',  name: 'Feb', weeks: [5, 6, 7, 8] },
+      { id: 3,  code: 'M3',  name: 'Mar', weeks: [9, 10, 11, 12, 13] },
+      { id: 4,  code: 'M4',  name: 'Apr', weeks: [14, 15, 16, 17] },
+      { id: 5,  code: 'M5',  name: 'May', weeks: [18, 19, 20, 21] },
+      { id: 6,  code: 'M6',  name: 'Jun', weeks: [22, 23, 24, 25, 26] },
+      { id: 7,  code: 'M7',  name: 'Jul', weeks: [27, 28, 29, 30] },
+      { id: 8,  code: 'M8',  name: 'Aug', weeks: [31, 32, 33, 34] },
+      { id: 9,  code: 'M9',  name: 'Sep', weeks: [35, 36, 37, 38, 39] },
+      { id: 10, code: 'M10', name: 'Oct', weeks: [40, 41, 42, 43] },
+      { id: 11, code: 'M11', name: 'Nov', weeks: [44, 45, 46, 47] },
+      { id: 12, code: 'M12', name: 'Dec', weeks: [48, 49, 50, 51, 52] }
+    ];
+
+    const DAYS = [
+      { id: 1, name: 'Day 1', split: 'Push A', group: 'Push' },
+      { id: 2, name: 'Day 2', split: 'Pull A', group: 'Pull' },
+      { id: 3, name: 'Day 3', split: 'Legs A', group: 'Legs' },
+      { id: 4, name: 'Day 4', split: 'Rest',   group: 'Rest' },
+      { id: 5, name: 'Day 5', split: 'Push B', group: 'Push' },
+      { id: 6, name: 'Day 6', split: 'Pull B', group: 'Pull' },
+      { id: 7, name: 'Day 7', split: 'Legs B', group: 'Legs' }
+    ];
+
+    const EXERCISES = [
+      // Day 1 Push A
+      { id: 'd1_bench', day: 1, split: 'Push A', group: 'Push', name: 'Bench Press (BB/DB)', sets: 4, minRep: 6,  range: '6-10',   cutoff: 10, step: 5,   rest: 2 },
+      { id: 'd1_incdb', day: 1, split: 'Push A', group: 'Push', name: 'Incline DB Press',    sets: 4, minRep: 8,  range: '8-12',   cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd1_mshld', day: 1, split: 'Push A', group: 'Push', name: 'Machine Shoulder Press', sets: 3, minRep: 8, range: '8-12', cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd1_clat',  day: 1, split: 'Push A', group: 'Push', name: 'Cable Lateral Raises',sets: 4, minRep: 12, range: '12-15',  cutoff: 15, step: 2.5, rest: 1.5 },
+      { id: 'd1_tri',   day: 1, split: 'Push A', group: 'Push', name: 'Triceps Pushdown / Dips', sets: 4, minRep: 10, range: '10-15', cutoff: 15, step: 5, rest: 1.5 },
+      // Day 2 Pull A
+      { id: 'd2_pull',  day: 2, split: 'Pull A', group: 'Pull', name: 'Pull-ups / Wide Pulldown', sets: 4, minRep: 6, range: '6-10', cutoff: 10, step: 5, rest: 2 },
+      { id: 'd2_csrow', day: 2, split: 'Pull A', group: 'Pull', name: 'Chest-Supported Rows',sets: 4, minRep: 8,  range: '8-12',   cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd2_fpl',   day: 2, split: 'Pull A', group: 'Pull', name: 'Face Pulls',          sets: 4, minRep: 12, range: '12-15',  cutoff: 15, step: 2.5, rest: 1.5 },
+      { id: 'd2_curl',  day: 2, split: 'Pull A', group: 'Pull', name: 'BB/DB Curls',         sets: 4, minRep: 8,  range: '8-12',   cutoff: 12, step: 2.5, rest: 1.5 },
+      { id: 'd2_pcurl', day: 2, split: 'Pull A', group: 'Pull', name: 'Preacher Curls',      sets: 3, minRep: 10, range: '10-15',  cutoff: 15, step: 2.5, rest: 1.5 },
+      // Day 3 Legs A
+      { id: 'd3_squat', day: 3, split: 'Legs A', group: 'Legs', name: 'Barbell Back Squats', sets: 4, minRep: 6,  range: '6-10',   cutoff: 10, step: 5,   rest: 3 },
+      { id: 'd3_rdl',   day: 3, split: 'Legs A', group: 'Legs', name: 'Romanian Deadlifts',  sets: 3, minRep: 8,  range: '8-12',   cutoff: 12, step: 5,   rest: 2.5 },
+      { id: 'd3_lprs',  day: 3, split: 'Legs A', group: 'Legs', name: 'Leg Press',           sets: 3, minRep: 10, range: '10-15',  cutoff: 15, step: 10,  rest: 2.5 },
+      { id: 'd3_scalf', day: 3, split: 'Legs A', group: 'Legs', name: 'Standing Calf Raises',sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 5,   rest: 1.5 },
+      { id: 'd3_ccrn',  day: 3, split: 'Legs A', group: 'Legs', name: 'Cable Crunches',      sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 5,   rest: 1.5 },
+      // Day 5 Push B
+      { id: 'd5_dbsh',  day: 5, split: 'Push B', group: 'Push', name: 'DB Shoulder Press',   sets: 4, minRep: 8,  range: '8-12',   cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd5_mben',  day: 5, split: 'Push B', group: 'Push', name: 'Machine Bench Press', sets: 4, minRep: 8,  range: '8-12',   cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd5_pec',   day: 5, split: 'Push B', group: 'Push', name: 'Pec Deck',            sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 5,   rest: 1.5 },
+      { id: 'd5_smlat', day: 5, split: 'Push B', group: 'Push', name: 'Standing Mach. Lateral', sets: 4, minRep: 12, range: '12-15', cutoff: 15, step: 2.5, rest: 1.5 },
+      { id: 'd5_ohtri', day: 5, split: 'Push B', group: 'Push', name: 'OH Cable Triceps Ext.', sets: 4, minRep: 10, range: '10-15', cutoff: 15, step: 5, rest: 1.5 },
+      // Day 6 Pull B
+      { id: 'd6_npull', day: 6, split: 'Pull B', group: 'Pull', name: 'Neutral Pulldown / Pull-up', sets: 4, minRep: 8, range: '8-12', cutoff: 12, step: 5, rest: 2 },
+      { id: 'd6_dbrow', day: 6, split: 'Pull B', group: 'Pull', name: 'DB Rows (Unilateral)',sets: 3, minRep: 8,  range: '8-12/s', cutoff: 12, step: 5,   rest: 2 },
+      { id: 'd6_scrow', day: 6, split: 'Pull B', group: 'Pull', name: 'Seated Cable Rows',   sets: 3, minRep: 10, range: '10-15',  cutoff: 15, step: 5,   rest: 2 },
+      { id: 'd6_rpec',  day: 6, split: 'Pull B', group: 'Pull', name: 'Reverse Pec Deck',    sets: 4, minRep: 12, range: '12-15',  cutoff: 15, step: 2.5, rest: 1.5 },
+      { id: 'd6_phamm', day: 6, split: 'Pull B', group: 'Pull', name: 'Preacher Hammer Curls', sets: 4, minRep: 10, range: '10-15', cutoff: 15, step: 2.5, rest: 1.5 },
+      // Day 7 Legs B
+      { id: 'd7_hcurl', day: 7, split: 'Legs B', group: 'Legs', name: 'Hamstring Curls',     sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 5,   rest: 1.5 },
+      { id: 'd7_lplng', day: 7, split: 'Legs B', group: 'Legs', name: 'Leg Press / Lunges',  sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 10,  rest: 2.5 },
+      { id: 'd7_lext',  day: 7, split: 'Legs B', group: 'Legs', name: 'Leg Extension Machine', sets: 4, minRep: 12, range: '12-15', cutoff: 15, step: 5, rest: 1.5 },
+      { id: 'd7_scalf', day: 7, split: 'Legs B', group: 'Legs', name: 'Seated Calf Raises',  sets: 4, minRep: 12, range: '12-15',  cutoff: 15, step: 5,   rest: 1.5 },
+      { id: 'd7_hleg',  day: 7, split: 'Legs B', group: 'Legs', name: 'Hanging Leg Raises',  sets: 4, minRep: 10, range: '10-15',  cutoff: 15, step: 2.5, rest: 1.5 }
+    ];
+
+    // Exact Food DB per unit/gram
+    const FOOD_DB = {
+      eggs:         { name: 'Eggs',              unit: 'egg', p: 6,       c: 0,       f: 5,       cal: 72,      min: 0, max: 6,   step: 1 },
+      egg_whites:   { name: 'Egg Whites',        unit: 'g',   p: 0.11,    c: 0.01,    f: 0,       cal: 0.5,     min: 0, max: 300, step: 10 },
+      beef:         { name: 'Ground Beef',       unit: 'g',   p: 0.2,     c: 0,       f: 0.15,    cal: 2.1,     min: 0, max: 300, step: 5 },
+      chicken:      { name: 'Chicken',           unit: 'g',   p: 0.224,   c: 0,       f: 0.028,   cal: 1.2,     min: 0, max: 300, step: 5 },
+      turkey:       { name: 'Turkey',            unit: 'g',   p: 0.18,    c: 0,       f: 0.08,    cal: 1.4,     min: 0, max: 300, step: 5 },
+      chicken_skin: { name: 'Chicken with Skin', unit: 'g',   p: 0.21,    c: 0,       f: 0.07,    cal: 1.5,     min: 0, max: 300, step: 5 },
+      salmon:       { name: 'Salmon',            unit: 'g',   p: 0.273,   c: 0,       f: 0.075,   cal: 1.841,   min: 0, max: 300, step: 5 },
+      greek_yogurt: { name: 'Greek Yogurt',      unit: 'g',   p: 0.09714, c: 0.03429, f: 0,       cal: 0.57143, min: 0, max: 350, step: 10 },
+      brown_rice:   { name: 'Brown Rice',        unit: 'g',   p: 0.02347, c: 0.23,    f: 0.01,    cal: 1.11224, min: 0, max: 200, step: 5 },
+      oats:         { name: 'Oats',              unit: 'g',   p: 0.125,   c: 0.675,   f: 0.0625,  cal: 3.75,    min: 0, max: 100, step: 5 },
+      greens:       { name: 'Greens',            unit: 'g',   p: 0.02436, c: 0.07179, f: 0.00385, cal: 0.34615, min: 0, max: 300, step: 5 },
+      banana:       { name: 'Banana',            unit: 'ea',  p: 1.3,     c: 27,      f: 0.4,     cal: 105,     min: 0, max: 3,   step: 0.5 },
+      blueberries:  { name: 'Blueberries',       unit: 'g',   p: 0.00375, c: 0.125,   f: 0.00625, cal: 0.5,     min: 0, max: 150, step: 5 },
+      shake:        { name: 'Protein Shake',     unit: 'g',   p: 0.77419, c: 0.09677, f: 0.04839, cal: 3.87097, min: 0, max: 93,  step: 31 }
+    };
+
+    function buildMealTemplate(eggsQty, eggWhitesQty, meal1Food, meal1Qty, meal2Food, meal2Qty) {
+      return [
+        { meal: 'Breakfast', items: [{ food: 'eggs', qty: eggsQty }, { food: 'egg_whites', qty: eggWhitesQty }, { food: 'brown_rice', qty: 40 }] },
+        { meal: 'Snack 1',   items: [{ food: 'greek_yogurt', qty: 100 }, { food: 'oats', qty: 10 }, { food: 'blueberries', qty: 25 }] },
+        { meal: 'Meal 1',    items: [{ food: meal1Food, qty: meal1Qty }, { food: 'brown_rice', qty: 50 }, { food: 'greens', qty: 125 }] },
+        { meal: 'Snack 2',   items: [{ food: 'greek_yogurt', qty: 100 }, { food: 'oats', qty: 30 }, { food: 'blueberries', qty: 25 }, { food: 'banana', qty: 1 }] },
+        { meal: 'Meal 2',    items: [{ food: meal2Food, qty: meal2Qty }, { food: 'brown_rice', qty: 50 }, { food: 'greens', qty: 125 }, { food: 'shake', qty: 31 }] },
+        { meal: 'Snack 3',   items: [{ food: 'greek_yogurt', qty: 100 }, { food: 'oats', qty: 10 }, { food: 'blueberries', qty: 25 }] }
+      ];
+    }
+
+    const BASELINE_PLANS = {
+      plan1: { name: 'Plan 1: Beef & Chicken',      meals: buildMealTemplate(2, 150, 'beef', 200, 'chicken', 200) },
+      plan2: { name: 'Plan 2: Turkey',              meals: buildMealTemplate(3, 200, 'turkey', 200, 'turkey', 200) },
+      plan3: { name: 'Plan 3: Chicken w/ Skin',     meals: buildMealTemplate(3, 200, 'chicken_skin', 200, 'chicken', 200) },
+      plan4: { name: 'Plan 4: Salmon & Chicken',    meals: buildMealTemplate(3, 200, 'salmon', 200, 'chicken', 200) }
+    };
+
+    const SNACK3_SWAPS = [
+      { title: 'Swap A — 100g GY Sub',          items: [{ food: 'chicken', qty: 55 }, { food: 'brown_rice', qty: 25 }, { food: 'greens', qty: 25 }] },
+      { title: 'Swap B — 200g GY Sub (Chicken)',items: [{ food: 'chicken', qty: 100 }, { food: 'brown_rice', qty: 30 }, { food: 'greens', qty: 25 }] },
+      { title: 'Swap C — 200g GY Sub (Salmon)', items: [{ food: 'salmon', qty: 50 }, { food: 'brown_rice', qty: 25 }, { food: 'greens', qty: 25 }] }
+    ];
+
+    // 26 Verified Eastern US Fast-Food Items
+    const TRAVEL_ITEMS = [
+      { id: 'sb_ewb',   chain: 'Starbucks',     name: 'Egg White & Red Pepper Bites',     cal: 170, p: 12, c: 11, f: 8,  cat: 'breakfast' },
+      { id: 'sb_kale',  chain: 'Starbucks',     name: 'Kale & Mushroom Egg Bites',        cal: 230, p: 15, c: 11, f: 14, cat: 'breakfast' },
+      { id: 'sb_wrap',  chain: 'Starbucks',     name: 'Spinach, Feta & Egg White Wrap',   cal: 290, p: 20, c: 34, f: 8,  cat: 'breakfast' },
+      { id: 'sb_bg',    chain: 'Starbucks',     name: 'Bacon, Gouda & Egg Sandwich',      cal: 360, p: 18, c: 35, f: 18, cat: 'breakfast' },
+      { id: 'sb_latte', chain: 'Starbucks',     name: 'Iced SF Vanilla Protein Latte',    cal: 200, p: 29, c: 12, f: 4,  cat: 'snack' },
+      { id: 'cfa_ewg',  chain: 'Chick-fil-A',   name: 'Egg White Grill',                  cal: 300, p: 28, c: 31, f: 8,  cat: 'breakfast' },
+      { id: 'cfa_8n',   chain: 'Chick-fil-A',   name: '8-ct Grilled Nuggets',             cal: 130, p: 25, c: 1,  f: 3,  cat: 'snack' },
+      { id: 'cfa_12n',  chain: 'Chick-fil-A',   name: '12-ct Grilled Nuggets',            cal: 200, p: 38, c: 2,  f: 4.5,cat: 'meal' },
+      { id: 'cfa_12fr', chain: 'Chick-fil-A',   name: '12-ct Grilled Nuggets + Fruit Cup',cal: 270, p: 39, c: 18, f: 4.5,cat: 'meal' },
+      { id: 'cfa_gsnd', chain: 'Chick-fil-A',   name: 'Grilled Chicken Sandwich',         cal: 390, p: 28, c: 44, f: 12, cat: 'meal' },
+      { id: 'cfa_cool', chain: 'Chick-fil-A',   name: 'Grilled Chicken Cool Wrap',        cal: 350, p: 42, c: 29, f: 13, cat: 'meal' },
+      { id: 'pop_3bt',  chain: 'Popeyes',       name: '3-pc Blackened Tenders',           cal: 170, p: 28, c: 2,  f: 2,  cat: 'snack' },
+      { id: 'pop_5bt',  chain: 'Popeyes',       name: '5-pc Blackened Tenders',           cal: 280, p: 47, c: 3,  f: 3,  cat: 'meal' },
+      { id: 'pe_teri',  chain: 'Panda Express', name: 'Super Greens + Teriyaki Chicken',  cal: 470, p: 50, c: 24, f: 18, cat: 'meal' },
+      { id: 'pe_broc',  chain: 'Panda Express', name: 'Super Greens + Broccoli Beef',     cal: 240, p: 15, c: 23, f: 10, cat: 'meal' },
+      { id: 'chip_bwl', chain: 'Chipotle',      name: 'Chicken Bowl (Lt Rice & Blk Beans)',cal: 455, p: 43, c: 45, f: 12, cat: 'meal' },
+      { id: 'chip_cup', chain: 'Chipotle',      name: 'High Protein Cup (4 oz Chicken)',  cal: 180, p: 32, c: 0,  f: 7,  cat: 'snack' },
+      { id: 'sub_gchk', chain: 'Subway',        name: '6-in Grilled Chicken Sub',         cal: 300, p: 26, c: 40, f: 4.5,cat: 'meal' },
+      { id: 'sub_rot',  chain: 'Subway',        name: '6-in Rotisserie-Style Chicken',    cal: 300, p: 23, c: 39, f: 6,  cat: 'meal' },
+      { id: 'sub_trky', chain: 'Subway',        name: '6-in Oven-Roasted Turkey',         cal: 270, p: 20, c: 40, f: 3.5,cat: 'meal' },
+      { id: 'mcd_mdbl', chain: "McDonald's",    name: 'McDouble',                         cal: 390, p: 22, c: 33, f: 19, cat: 'meal' },
+      { id: 'mcd_strp', chain: "McDonald's",    name: '3-pc McCrispy Strips',             cal: 400, p: 31, c: 24, f: 20, cat: 'meal' },
+      { id: 'mcd_egm',  chain: "McDonald's",    name: 'Egg McMuffin',                     cal: 310, p: 17, c: 30, f: 13, cat: 'breakfast' },
+      { id: 'tb_2taco', chain: 'Taco Bell',     name: '2 Chicken Soft Tacos',             cal: 320, p: 24, c: 34, f: 10, cat: 'meal' },
+      { id: 'wen_chli', chain: "Wendy's",       name: 'Small Chili',                      cal: 280, p: 19, c: 24, f: 12, cat: 'snack' },
+      { id: 'pan_cobb', chain: 'Panera Bread',  name: 'Half Green Goddess Cobb w/ Chkn',  cal: 290, p: 20, c: 15, f: 17, cat: 'meal' },
+      { id: 'cava_sg',  chain: 'CAVA',          name: 'SuperGreens + Grilled Chicken Bowl',cal: 395, p: 37, c: 26, f: 16, cat: 'meal' }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'iron_macro_tracker_52w_v1';
+
+    function getDefaultState() {
+      return {
+        activeTab: 'workout',
+        selectedMonth: 1,
+        selectedWeek: 1,
+        selectedDay: 1,
+        plateCalcOpen: false,
+        plateCalcWeight: 185,
+        // workouts: { "W1": { "d1_bench": { w: 185, s: [8,8,7,7] } } }
+        workouts: {},
+        // deloadWeeks: { "W5": true }
+        deloadWeeks: {},
+        // diet
+        activeDietPlan: 'plan1', // plan1..plan4 or 'quick'
+        dietPlans: JSON.parse(JSON.stringify(BASELINE_PLANS)),
+        quickCalc: Object.keys(FOOD_DB).reduce((acc, k) => { acc[k] = 0; return acc; }, {}),
+        // travel
+        travelTarget: 1700,
+        travelSearch: '',
+        travelSelectedIds: ['cfa_ewg', 'pe_teri', 'cfa_12n', 'sb_latte'],
+        // weighin: [{ date: '2026-01-05', weight: 182.4, sleep: 7.5 }]
+        weighins: [],
+        weighinMonthFilter: 'all', // 'all' or 1..12
+        // dashboard
+        dashChartMode: 'month' // 'month' or 'week'
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById('save-indicator');
+        if (ind) {
+          ind.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Saved';
+          setTimeout(() => {
+            ind.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved';
+          }, 600);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. CALCULATIONS (WORKOUT, DIET, WEIGH-IN)
+    // =========================================================================
+    function getWorkoutEntry(week, exId) {
+      const wk = 'W' + week;
+      return (state.workouts[wk] && state.workouts[wk][exId]) ? state.workouts[wk][exId] : { w: '', s: [] };
+    }
+
+    function computeExerciseMetrics(ex, week) {
+      const entry = getWorkoutEntry(week, ex.id);
+      const isDeload = !!(state.deloadWeeks && state.deloadWeeks['W' + week]);
+      const w = parseFloat(entry.w);
+      const reps = (entry.s || []).slice(0, ex.sets).map(v => parseFloat(v)).filter(v => !isNaN(v) && v > 0);
+      const totalReps = reps.reduce((a, b) => a + b, 0);
+      const hasData = !isNaN(w) && w > 0 && reps.length > 0;
+
+      const vol = hasData ? Math.round(w * totalReps) : 0;
+      const avgReps = hasData ? totalReps / reps.length : 0;
+      const maxRep = hasData ? Math.max(...reps) : 0;
+      const est1RM = hasData ? w * (1 + maxRep / 30) : 0;
+
+      // Reference prior week:
+      // - If current week is a Deload, base directly on the prior week (week - 1).
+      // - If current week is Normal, skip prior deload weeks so targets compare to your last full training week.
+      let prevVol = 0;
+      let prevW = 0;
+      let prevAvg = 0;
+      let refWeek = null;
+      if (week > 1) {
+        const startCheck = week - 1;
+        const endCheck = isDeload ? week - 1 : 1;
+        for (let pwIdx = startCheck; pwIdx >= endCheck; pwIdx--) {
+          if (!isDeload && state.deloadWeeks && state.deloadWeeks['W' + pwIdx]) continue;
+          const prevEntry = getWorkoutEntry(pwIdx, ex.id);
+          const pw = parseFloat(prevEntry.w);
+          const preps = (prevEntry.s || []).slice(0, ex.sets).map(v => parseFloat(v)).filter(v => !isNaN(v) && v > 0);
+          if (!isNaN(pw) && pw > 0 && preps.length > 0) {
+            prevW = pw;
+            const pTotal = preps.reduce((a, b) => a + b, 0);
+            prevVol = pw * pTotal;
+            prevAvg = pTotal / preps.length;
+            refWeek = pwIdx;
+            break;
+          }
+          if (isDeload) break;
+        }
+      }
+
+      // Target Lift Weight (70% rounded to nearest 2.5 lb on Deload; +step or Hold on Normal)
+      let targetWeight = null;
+      let targetWeightNote = '';
+      if (isDeload) {
+        if (prevW > 0) {
+          targetWeight = Math.max(2.5, Math.round((prevW * 0.7) / 2.5) * 2.5);
+          targetWeightNote = `70% of W${refWeek} (${prevW} lb)`;
+        } else {
+          targetWeightNote = `No W${week - 1} weight logged`;
+        }
+      } else if (prevW > 0) {
+        if (prevAvg >= ex.cutoff) {
+          targetWeight = prevW + ex.step;
+          targetWeightNote = `+${ex.step} lb from W${refWeek}`;
+        } else {
+          targetWeight = prevW;
+          targetWeightNote = `Hold from W${refWeek}`;
+        }
+      }
+
+      // Target Avg Reps to beat last week's volume (seamless across month boundaries)
+      const refWeight = (!isNaN(w) && w > 0) ? w : prevW;
+      let targetAvg = ex.minRep;
+      if (isDeload) {
+        targetAvg = ex.minRep;
+      } else if (prevVol > 0 && refWeight > 0) {
+        targetAvg = Math.ceil(((Math.floor(prevVol / refWeight) + 1) / ex.sets) * 10) / 10;
+      }
+
+      // Status badge
+      let status = null;
+      if (hasData) {
+        if (isDeload) {
+          status = { label: '🟡 Deload', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', code: 'DELOAD' };
+        } else if (avgReps >= ex.cutoff) {
+          status = { label: `▲ UP (+${ex.step})`, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', code: 'UP' };
+        } else if (prevVol > 0 && vol > prevVol) {
+          status = { label: '✓ PR', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40', code: 'PR' };
+        } else if (week === 1 || prevVol === 0) {
+          status = { label: 'Base', cls: 'bg-slate-700/70 text-slate-300 border-slate-600/80', code: 'BASE' };
+        } else {
+          status = { label: '→ Add', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', code: 'ADD' };
+        }
+      }
+
+      return { w, reps, vol, avgReps, est1RM, prevVol, targetAvg, status, hasData, isDeload, targetWeight, targetWeightNote, refWeek };
+    }
+
+    function calcPlatesPerSide(totalWeight) {
+      const bar = 45;
+      if (isNaN(totalWeight) || totalWeight <= bar) return { plates: [], remainder: 0, perSide: 0 };
+      let perSide = (totalWeight - bar) / 2;
+      const available = [45, 25, 10, 5, 2.5];
+      const plates = [];
+      let rem = perSide;
+      for (const p of available) {
+        while (rem >= p - 0.001) {
+          plates.push(p);
+          rem -= p;
+        }
+      }
+      return { plates, remainder: Math.round(rem * 10) / 10, perSide };
+    }
+
+    function calcFoodMacros(foodKey, qty) {
+      const f = FOOD_DB[foodKey];
+      if (!f || isNaN(qty)) return { p: 0, c: 0, f: 0, cal: 0 };
+      return {
+        p: f.p * qty,
+        c: f.c * qty,
+        f: f.f * qty,
+        cal: f.cal * qty
+      };
+    }
+
+    function getSortedWeighins() {
+      return [...state.weighins].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getWeighinsWithRollingAvg() {
+      const sorted = getSortedWeighins();
+      return sorted.map((entry, idx) => {
+        const start = Math.max(0, idx - 6);
+        const slice = sorted.slice(start, idx + 1).filter(x => !isNaN(parseFloat(x.weight)));
+        const avg = slice.length ? slice.reduce((s, x) => s + parseFloat(x.weight), 0) / slice.length : null;
+        return { ...entry, avg7: avg };
+      });
+    }
+
+    // =========================================================================
+    // 4. REST TIMER (WITH WEB AUDIO BEEP + START/PAUSE/RESET)
+    // =========================================================================
+    let timerInterval = null;
+    let timerTotalSec = 120;
+    let timerRemainSec = 120;
+    let timerPaused = false;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function startRestTimer(minutes) {
+      clearInterval(timerInterval);
+      timerTotalSec = Math.round(minutes * 60);
+      timerRemainSec = timerTotalSec;
+      timerPaused = false;
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      updateTimerUI();
+      runTimerTick();
+    }
+
+    function runTimerTick() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerRemainSec--;
+        updateTimerUI();
+        if (timerRemainSec <= 0) {
+          clearInterval(timerInterval);
+          timerPaused = true;
+          updateTimerUI();
+          playBeep();
+          showToast('Rest complete — hit your next set!');
+        }
+      }, 1000);
+    }
+
+    function toggleRestTimer() {
+      if (timerRemainSec <= 0) {
+        resetRestTimer();
+        return;
+      }
+      timerPaused = !timerPaused;
+      updateTimerUI();
+    }
+
+    function addTimerSeconds(sec) {
+      timerRemainSec += sec;
+      if (timerRemainSec > timerTotalSec) timerTotalSec = timerRemainSec;
+      updateTimerUI();
+    }
+
+    function resetRestTimer() {
+      timerRemainSec = timerTotalSec;
+      timerPaused = false;
+      updateTimerUI();
+      runTimerTick();
+    }
+
+    function closeRestTimer() {
+      clearInterval(timerInterval);
+      timerPaused = false;
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(Math.max(0, timerRemainSec) / 60);
+      const s = Math.max(0, timerRemainSec) % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const pct = timerTotalSec > 0 ? Math.max(0, (timerRemainSec / timerTotalSec) * 100) : 0;
+      document.getElementById('timer-progress').style.width = pct + '%';
+      const btn = document.getElementById('timer-toggle-btn');
+      if (btn) btn.textContent = timerPaused ? 'Start' : 'Pause';
+    }
+
+    // =========================================================================
+    // 5. TOAST & CUSTOM CONFIRMATION MODAL
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    let modalCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.onclick = () => {
+        const cb = modalCallback;
+        closeModal();
+        if (cb) cb();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      modalCallback = null;
+    }
+
+    // =========================================================================
+    // 6. TAB 1: WORKOUT RENDERER (12 MONTHS -> 52 WEEKS)
+    // =========================================================================
+    function renderWorkoutTab() {
+      const monthObj = MONTHS.find(m => m.id === state.selectedMonth) || MONTHS[0];
+      const dayExercises = EXERCISES.filter(e => e.day === state.selectedDay);
+      const plateData = calcPlatesPerSide(state.plateCalcWeight);
+      const isCurrentWeekDeload = !!(state.deloadWeeks && state.deloadWeeks['W' + state.selectedWeek]);
+
+      const plateColors = {
+        45: 'bg-blue-600 h-14 w-5 text-[9px]',
+        25: 'bg-emerald-600 h-12 w-5 text-[9px]',
+        10: 'bg-amber-500 text-slate-950 h-10 w-4 text-[8px]',
+        5:  'bg-rose-500 h-8 w-4 text-[8px]',
+        2.5:'bg-slate-400 text-slate-950 h-7 w-3.5 text-[7px]'
+      };
+
+      let html = `
+        <!-- Month Selector (M1 - M12) -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 space-y-2">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            ${MONTHS.map(m => `
+              <button onclick="setMonth(${m.id})" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${state.selectedMonth === m.id ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-white'}">
+                ${m.code} <span class="font-semibold opacity-75">${m.name}</span>
+              </button>
+            `).join('')}
+          </div>
+          <!-- Weeks inside selected month -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pl-1">${monthObj.name} Weeks</span>
+            <div class="flex items-center gap-1.5">
+              ${monthObj.weeks.map(w => {
+                const wkIsDeload = !!(state.deloadWeeks && state.deloadWeeks['W' + w]);
+                const activeCls = state.selectedWeek === w
+                  ? (wkIsDeload ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/25' : 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20')
+                  : (wkIsDeload ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 hover:text-white');
+                return `
+                  <button onclick="setWeek(${w})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeCls}">
+                    W${w}${wkIsDeload ? '⚡' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <!-- Deload Week Toggle -->
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
+            <div class="text-[11px] font-semibold ${isCurrentWeekDeload ? 'text-amber-300' : 'text-slate-400'} pl-1">
+              ${isCurrentWeekDeload ? `🟡 W${state.selectedWeek} Deload Active (70% of W${Math.max(1, state.selectedWeek - 1)})` : `Normal Progressive Overload (W${state.selectedWeek})`}
+            </div>
+            <button onclick="toggleDeloadWeek()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition active:scale-95 shrink-0 ${isCurrentWeekDeload ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/25' : 'bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+              ${isCurrentWeekDeload ? '✓ Deload On' : '⚡ Deload Week'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Day Selector -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${DAYS.map(d => `
+            <button onclick="setDay(${d.id})" class="px-3 py-2 rounded-xl border text-left transition shrink-0 ${state.selectedDay === d.id ? 'bg-slate-800 border-emerald-500/60 text-white shadow-lg' : 'bg-slate-900/70 border-slate-800/80 text-slate-400 hover:text-slate-200'}">
+              <div class="text-[10px] font-bold uppercase tracking-wider ${state.selectedDay === d.id ? 'text-emerald-400' : 'text-slate-500'}">${d.name}</div>
+              <div class="text-xs font-extrabold whitespace-nowrap">${d.split}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Compact 1-Tap Rest Timer Presets -->
+        <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">⏱ Rest Timer</span>
+          <div class="flex items-center gap-1.5">
+            ${[
+              { label: '90s', min: 1.5 },
+              { label: '2m',  min: 2 },
+              { label: '2.5m',min: 2.5 },
+              { label: '3m',  min: 3 }
+            ].map(p => `
+              <button onclick="startRestTimer(${p.min})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 text-xs font-bold text-slate-200 active:scale-95 transition">
+                ${p.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Collapsible Gym-Brain Plate Calculator -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+          <button onclick="togglePlateCalc()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">🏋️</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Gym-Brain Plate Calculator</span>
+              <span class="text-[11px] font-semibold text-emerald-400">(${state.plateCalcWeight} lb)</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 transition-transform ${state.plateCalcOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          ${state.plateCalcOpen ? `
+            <div class="px-4 pb-4 pt-1 border-t border-slate-800/80 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-semibold text-slate-400">Barbell Weight (45 lb bar):</label>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="adjustPlateWeight(-5)" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 font-bold text-sm active:scale-95">-</button>
+                  <input type="number" step="5" value="${state.plateCalcWeight}" oninput="setPlateWeight(this.value)" class="w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1.5 text-sm font-extrabold text-white focus:border-emerald-500 focus:outline-none" />
+                  <button onclick="adjustPlateWeight(5)" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 font-bold text-sm active:scale-95">+</button>
+                </div>
+              </div>
+              <!-- Visual Barbell Render -->
+              <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3 flex flex-col items-center">
+                <div class="flex items-center justify-center w-full h-16">
+                  <div class="h-2.5 w-10 bg-slate-600 rounded-l"></div>
+                  <div class="h-5 w-2 bg-slate-400 rounded-sm"></div>
+                  <div class="flex items-center gap-0.5 px-1">
+                    ${plateData.plates.length ? plateData.plates.map(p => `
+                      <div class="${plateColors[p]} rounded-sm font-black flex items-center justify-center shadow">${p}</div>
+                    `).join('') : '<span class="text-xs text-slate-500 px-2">Empty Bar</span>'}
+                  </div>
+                  <div class="h-2.5 flex-1 max-w-[40px] bg-slate-500 rounded-r"></div>
+                </div>
+                <div class="text-xs font-bold text-slate-300 mt-1">
+                  Per Side: <span class="text-emerald-400">${plateData.plates.length ? plateData.plates.join(' + ') + ' lb' : 'Bar Only (45 lb)'}</span>
+                  ${plateData.remainder > 0 ? `<span class="text-amber-400 ml-1">(+${plateData.remainder} lb rem)</span>` : ''}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // Day 4 Rest Day
+      if (state.selectedDay === 4) {
+        html += `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl">🧘</div>
+            <h2 class="text-lg font-extrabold text-white">Day 4 — Rest &amp; Active Recovery</h2>
+            <p class="text-sm text-slate-400 max-w-xs mx-auto">Focus on hitting your protein target, getting 7+ hours of sleep, and light walking. Muscle grows when you recover.</p>
+          </div>
+        `;
+        return html;
+      }
+
+      // Exercise Cards
+      html += `<div class="space-y-3">`;
+      for (const ex of dayExercises) {
+        const entry = getWorkoutEntry(state.selectedWeek, ex.id);
+        const m = computeExerciseMetrics(ex, state.selectedWeek);
+
+        html += `
+          <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3.5 space-y-3 shadow-lg">
+            <!-- Card Header -->
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white leading-snug">${ex.name}</h3>
+                <div id="status-${ex.id}" class="shrink-0">
+                  ${m.status ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${m.status.cls}">${m.status.label}</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Last 4 Weeks Performance History -->
+              ${renderLast4WeeksHistory(ex, state.selectedWeek)}
+
+              <!-- Target Lift Weight (Normal or Deload) -->
+              ${m.isDeload ? `
+                <div class="flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-500/40 rounded-xl px-2.5 py-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">🟡 Deload Target Weight</span>
+                  <span class="text-xs font-black text-amber-200 tabular-nums">
+                    ${m.targetWeight ? `${m.targetWeight} lb` : '—'}
+                    <span class="text-[10px] font-semibold text-amber-300/80 ml-1">(${m.targetWeightNote})</span>
+                  </span>
+                </div>
+              ` : `
+                <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800/80 rounded-xl px-2.5 py-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Target Weight</span>
+                  <span class="text-xs font-extrabold text-white tabular-nums">
+                    ${m.targetWeight ? `${m.targetWeight} lb` : 'Set Baseline'}
+                    ${m.targetWeightNote ? `<span class="text-[10px] font-semibold ${m.targetWeightNote.startsWith('+') ? 'text-emerald-400' : 'text-slate-400'} ml-1">(${m.targetWeightNote})</span>` : ''}
+                  </span>
+                </div>
+              `}
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md">${ex.sets} sets × ${ex.range}</span>
+                <span class="text-[11px] font-semibold text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md">Cutoff: ${ex.cutoff}</span>
+                <button onclick="startRestTimer(${ex.rest})" class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md active:scale-95 transition flex items-center gap-1">
+                  ⏱ ${ex.rest}m
+                </button>
+              </div>
+            </div>
+
+            <!-- Inputs Row: Weight + S1..S4 -->
+            <div class="grid ${ex.sets === 4 ? 'grid-cols-5' : 'grid-cols-4'} gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 text-center mb-1">Weight</label>
+                <input type="number" inputmode="decimal" placeholder="lbs" value="${entry.w}"
+                  oninput="updateWorkoutInput('${ex.id}', 'w', this.value)"
+                  class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl py-2.5 text-center text-sm font-extrabold text-white focus:outline-none" />
+              </div>
+              ${Array.from({ length: ex.sets }, (_, idx) => `
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 text-center mb-1">S${idx + 1}</label>
+                  <input type="number" inputmode="numeric" placeholder="reps" value="${entry.s && entry.s[idx] !== undefined ? entry.s[idx] : ''}"
+                    oninput="updateWorkoutInput('${ex.id}', ${idx}, this.value)"
+                    class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl py-2.5 text-center text-sm font-extrabold text-emerald-300 focus:outline-none" />
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Live Metrics Strip -->
+            <div id="metrics-${ex.id}" class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-800/80 text-center">
+              ${renderExerciseMetricsInner(m)}
+            </div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderLast4WeeksHistory(ex, currentWeek) {
+      if (currentWeek <= 1) {
+        return `<div class="text-[10px] font-medium text-slate-500 bg-slate-950/50 border border-slate-800/60 rounded-xl px-2.5 py-1.5">Week 1 baseline — prior 4 weeks will show here starting W2.</div>`;
+      }
+      const startW = Math.max(1, currentWeek - 4);
+      const setLabel = ex.sets === 4 ? 'S1/S2/S3/S4' : 'S1/S2/S3';
+      let rowsHtml = '';
+
+      for (let w = startW; w < currentWeek; w++) {
+        const prevEntry = getWorkoutEntry(w, ex.id);
+        const hm = computeExerciseMetrics(ex, w);
+        const wkDeload = !!(state.deloadWeeks && state.deloadWeeks['W' + w]);
+        const wgtText = hm.hasData ? `${prevEntry.w} lb` : '—';
+        const repsText = hm.hasData
+          ? Array.from({ length: ex.sets }, (_, i) => (prevEntry.s && prevEntry.s[i] !== '' && prevEntry.s[i] !== undefined) ? prevEntry.s[i] : '-').join(' / ')
+          : '—';
+        const beatText = wkDeload ? 'DL' : (hm.targetAvg ? hm.targetAvg.toFixed(1) : '—');
+
+        rowsHtml += `
+          <div class="grid grid-cols-[2.6rem_3.9rem_1fr_3.4rem] items-center text-[11px] py-1 border-t tabular-nums ${wkDeload ? 'bg-amber-500/15 border-amber-500/30 rounded-lg px-1.5 -mx-1.5 my-0.5' : 'border-slate-800/60'}">
+            <span class="font-bold ${wkDeload ? 'text-amber-300' : 'text-slate-400'}">W${w}${wkDeload ? '⚡' : ''}</span>
+            <span class="font-extrabold ${wkDeload ? 'text-amber-200' : (hm.hasData ? 'text-white' : 'text-slate-600')}">${wgtText}</span>
+            <span class="font-bold ${wkDeload ? 'text-amber-200' : (hm.hasData ? 'text-emerald-300' : 'text-slate-600')} text-center">${repsText}</span>
+            <span class="font-extrabold ${wkDeload ? 'text-amber-300' : 'text-sky-400'} text-right">${beatText}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-slate-950/75 border border-slate-800/80 rounded-xl px-2.5 py-1.5">
+          <div class="grid grid-cols-[2.6rem_3.9rem_1fr_3.4rem] items-center text-[9px] font-extrabold uppercase tracking-wider text-slate-500 pb-1">
+            <span>Wk</span>
+            <span>Wgt</span>
+            <span class="text-center">${setLabel}</span>
+            <span class="text-right">Beat Avg</span>
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function renderExerciseMetricsInner(m) {
+      return `
+        <div class="bg-slate-950/70 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] font-bold uppercase text-slate-500">Volume</div>
+          <div class="text-xs font-extrabold text-white tabular-nums">${m.vol ? m.vol.toLocaleString() : '—'}</div>
+        </div>
+        <div class="bg-slate-950/70 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] font-bold uppercase text-slate-500">Avg Reps</div>
+          <div class="text-xs font-extrabold text-white tabular-nums">${m.hasData ? m.avgReps.toFixed(1) : '—'}</div>
+        </div>
+        <div class="bg-slate-950/70 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] font-bold uppercase text-slate-500">Est 1RM</div>
+          <div class="text-xs font-extrabold text-emerald-400 tabular-nums">${m.hasData ? Math.round(m.est1RM) : '—'}</div>
+        </div>
+        <div class="bg-slate-950/70 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] font-bold uppercase text-slate-500">Tgt Avg</div>
+          <div class="text-xs font-extrabold text-sky-400 tabular-nums">${m.targetAvg ? m.targetAvg.toFixed(1) : '—'}</div>
+        </div>
+      `;
+    }
+
+    function updateWorkoutInput(exId, field, value) {
+      const wk = 'W' + state.selectedWeek;
+      if (!state.workouts[wk]) state.workouts[wk] = {};
+      if (!state.workouts[wk][exId]) state.workouts[wk][exId] = { w: '', s: [] };
+      if (field === 'w') {
+        state.workouts[wk][exId].w = value;
+      } else {
+        if (!state.workouts[wk][exId].s) state.workouts[wk][exId].s = [];
+        state.workouts[wk][exId].s[field] = value;
+      }
+      saveState();
+
+      // Update only the metrics & status badge in-place so mobile keyboard stays open!
+      const ex = EXERCISES.find(e => e.id === exId);
+      const m = computeExerciseMetrics(ex, state.selectedWeek);
+      const metricsEl = document.getElementById('metrics-' + exId);
+      if (metricsEl) metricsEl.innerHTML = renderExerciseMetricsInner(m);
+      const statusEl = document.getElementById('status-' + exId);
+      if (statusEl) {
+        statusEl.innerHTML = m.status
+          ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${m.status.cls}">${m.status.label}</span>`
+          : '';
+      }
+    }
+
+    function setMonth(mId) {
+      state.selectedMonth = mId;
+      const mObj = MONTHS.find(m => m.id === mId) || MONTHS[0];
+      if (!mObj.weeks.includes(state.selectedWeek)) {
+        state.selectedWeek = mObj.weeks[0];
+      }
+      saveState();
+      renderApp();
+    }
+    function setWeek(w) { state.selectedWeek = w; saveState(); renderApp(); }
+    function toggleDeloadWeek() {
+      const wk = 'W' + state.selectedWeek;
+      if (!state.deloadWeeks) state.deloadWeeks = {};
+      if (state.deloadWeeks[wk]) {
+        delete state.deloadWeeks[wk];
+        saveState();
+        renderApp();
+        showToast(`${wk} restored to normal training`);
+      } else {
+        state.deloadWeeks[wk] = true;
+        saveState();
+        renderApp();
+        showToast(`${wk} set to Deload (70% of prior week)`);
+      }
+    }
+    function setDay(d) { state.selectedDay = d; saveState(); renderApp(); }
+    function togglePlateCalc() { state.plateCalcOpen = !state.plateCalcOpen; saveState(); renderApp(); }
+    function setPlateWeight(val) { state.plateCalcWeight = parseFloat(val) || 0; saveState(); renderApp(); }
+    function adjustPlateWeight(delta) {
+      state.plateCalcWeight = Math.max(45, (parseFloat(state.plateCalcWeight) || 45) + delta);
+      saveState(); renderApp();
+    }
+
+    // =========================================================================
+    // 7. TAB 2: DIET RENDERER (INTERACTIVE SLIDERS)
+    // =========================================================================
+    function getDietTotals() {
+      let p = 0, c = 0, f = 0, cal = 0;
+      if (state.activeDietPlan === 'quick') {
+        for (const [k, qty] of Object.entries(state.quickCalc)) {
+          const m = calcFoodMacros(k, qty);
+          p += m.p; c += m.c; f += m.f; cal += m.cal;
+        }
+      } else {
+        const plan = state.dietPlans[state.activeDietPlan];
+        for (const meal of plan.meals) {
+          for (const item of meal.items) {
+            const m = calcFoodMacros(item.food, item.qty);
+            p += m.p; c += m.c; f += m.f; cal += m.cal;
+          }
+        }
+      }
+      return { p, c, f, cal };
+    }
+
+    function renderDietTab() {
+      const totals = getDietTotals();
+      const planTabs = [
+        { id: 'plan1', label: 'Beef & Chkn' },
+        { id: 'plan2', label: 'Turkey' },
+        { id: 'plan3', label: 'Chkn Skin' },
+        { id: 'plan4', label: 'Salmon' },
+        { id: 'quick', label: 'Quick Calc' }
+      ];
+
+      let html = `
+        <!-- Plan Selector -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${planTabs.map(t => `
+            <button onclick="setDietPlan('${t.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold transition shrink-0 ${state.activeDietPlan === t.id ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'}">
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Sticky Daily Totals Card -->
+        <div class="sticky top-[60px] z-20 bg-slate-900/95 backdrop-blur-md border border-emerald-500/30 rounded-2xl p-3.5 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+              ${state.activeDietPlan === 'quick' ? 'Quick Calc Total' : state.dietPlans[state.activeDietPlan].name}
+            </span>
+            <button onclick="resetDietPlan()" class="text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded-lg active:scale-95 transition">
+              ↺ Reset
+            </button>
+          </div>
+          <div id="diet-totals-grid" class="grid grid-cols-4 gap-2 text-center">
+            ${renderDietTotalsInner(totals)}
+          </div>
+        </div>
+      `;
+
+      if (state.activeDietPlan === 'quick') {
+        html += `<div class="space-y-2.5">`;
+        for (const [k, f] of Object.entries(FOOD_DB)) {
+          const qty = state.quickCalc[k] || 0;
+          const m = calcFoodMacros(k, qty);
+          html += `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white">${f.name}</span>
+                <span id="q-qty-${k}" class="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md tabular-nums">${qty} ${f.unit}</span>
+              </div>
+              <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${qty}"
+                oninput="updateQuickCalc('${k}', this.value)" class="w-full" />
+              <div id="q-mac-${k}" class="flex items-center justify-between text-[11px] font-semibold text-slate-400 tabular-nums">
+                <span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span>
+                <span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span>
+                <span>F: <b class="text-slate-200">${m.f.toFixed(1)}g</b></span>
+                <span class="text-emerald-400 font-bold">${Math.round(m.cal)} cal</span>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      } else {
+        const plan = state.dietPlans[state.activeDietPlan];
+        html += `<div class="space-y-3">`;
+        plan.meals.forEach((meal, mIdx) => {
+          html += `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 border-b border-slate-800 pb-1.5">${meal.meal}</div>
+              <div class="space-y-3.5">
+                ${meal.items.map((item, iIdx) => {
+                  const f = FOOD_DB[item.food];
+                  const m = calcFoodMacros(item.food, item.qty);
+                  const uid = `${mIdx}-${iIdx}`;
+                  return `
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-100">${f.name}</span>
+                        <span id="m-qty-${uid}" class="text-xs font-extrabold text-emerald-400 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded-lg tabular-nums">${item.qty} ${f.unit}</span>
+                      </div>
+                      <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${item.qty}"
+                        oninput="updateMealSlider(${mIdx}, ${iIdx}, this.value)" class="w-full" />
+                      <div id="m-mac-${uid}" class="flex items-center justify-between text-[11px] font-semibold text-slate-400 tabular-nums">
+                        <span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span>
+                        <span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span>
+                        <span>F: <b class="text-slate-200">${m.f.toFixed(1)}g</b></span>
+                        <span class="text-emerald-400 font-bold">${Math.round(m.cal)} cal</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        // Snack 3 Swaps Reference Cards
+        html += `
+          <div class="space-y-2 pt-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">Snack 3 Swaps (Reference)</h3>
+            <div class="grid grid-cols-1 gap-2">
+              ${SNACK3_SWAPS.map(sw => {
+                const tot = sw.items.reduce((acc, it) => {
+                  const m = calcFoodMacros(it.food, it.qty);
+                  return { p: acc.p + m.p, c: acc.c + m.c, f: acc.f + m.f, cal: acc.cal + m.cal };
+                }, { p: 0, c: 0, f: 0, cal: 0 });
+                return `
+                  <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-emerald-400">${sw.title}</span>
+                      <span class="text-[11px] font-extrabold text-white tabular-nums">${Math.round(tot.cal)} cal</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300">
+                      ${sw.items.map(it => `${FOOD_DB[it.food].name} <b>${it.qty}${FOOD_DB[it.food].unit}</b>`).join(' • ')}
+                    </div>
+                    <div class="text-[10px] font-semibold text-slate-400 tabular-nums">
+                      P: ${tot.p.toFixed(1)}g • C: ${tot.c.toFixed(1)}g • F: ${tot.f.toFixed(1)}g
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function renderDietTotalsInner(t) {
+      return `
+        <div class="bg-slate-950 rounded-xl py-2">
+          <div class="text-[10px] font-bold text-slate-400">CALORIES</div>
+          <div class="text-base font-black text-emerald-400 tabular-nums">${Math.round(t.cal)}</div>
+        </div>
+        <div class="bg-slate-950 rounded-xl py-2">
+          <div class="text-[10px] font-bold text-slate-400">PROTEIN</div>
+          <div class="text-base font-black text-white tabular-nums">${Math.round(t.p)}g</div>
+        </div>
+        <div class="bg-slate-950 rounded-xl py-2">
+          <div class="text-[10px] font-bold text-slate-400">CARBS</div>
+          <div class="text-base font-black text-sky-400 tabular-nums">${Math.round(t.c)}g</div>
+        </div>
+        <div class="bg-slate-950 rounded-xl py-2">
+          <div class="text-[10px] font-bold text-slate-400">FAT</div>
+          <div class="text-base font-black text-amber-400 tabular-nums">${Math.round(t.f)}g</div>
+        </div>
+      `;
+    }
+
+    function setDietPlan(id) { state.activeDietPlan = id; saveState(); renderApp(); }
+
+    function updateMealSlider(mIdx, iIdx, val) {
+      const qty = parseFloat(val);
+      const item = state.dietPlans[state.activeDietPlan].meals[mIdx].items[iIdx];
+      item.qty = qty;
+      saveState();
+
+      const f = FOOD_DB[item.food];
+      const m = calcFoodMacros(item.food, qty);
+      const uid = `${mIdx}-${iIdx}`;
+      const qEl = document.getElementById('m-qty-' + uid);
+      const mEl = document.getElementById('m-mac-' + uid);
+      if (qEl) qEl.textContent = `${qty} ${f.unit}`;
+      if (mEl) mEl.innerHTML = `<span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span><span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span><span>F: <b class="text-slate-200">${m.f.toFixed(1)}g</b></span><span class="text-emerald-400 font-bold">${Math.round(m.cal)} cal</span>`;
+      const totEl = document.getElementById('diet-totals-grid');
+      if (totEl) totEl.innerHTML = renderDietTotalsInner(getDietTotals());
+    }
+
+    function updateQuickCalc(key, val) {
+      const qty = parseFloat(val);
+      state.quickCalc[key] = qty;
+      saveState();
+      const f = FOOD_DB[key];
+      const m = calcFoodMacros(key, qty);
+      const qEl = document.getElementById('q-qty-' + key);
+      const mEl = document.getElementById('q-mac-' + key);
+      if (qEl) qEl.textContent = `${qty} ${f.unit}`;
+      if (mEl) mEl.innerHTML = `<span>P: <b class="text-slate-200">${m.p.toFixed(1)}g</b></span><span>C: <b class="text-slate-200">${m.c.toFixed(1)}g</b></span><span>F: <b class="text-slate-200">${m.f.toFixed(1)}g</b></span><span class="text-emerald-400 font-bold">${Math.round(m.cal)} cal</span>`;
+      const totEl = document.getElementById('diet-totals-grid');
+      if (totEl) totEl.innerHTML = renderDietTotalsInner(getDietTotals());
+    }
+
+    function resetDietPlan() {
+      if (state.activeDietPlan === 'quick') {
+        Object.keys(state.quickCalc).forEach(k => state.quickCalc[k] = 0);
+      } else {
+        state.dietPlans[state.activeDietPlan] = JSON.parse(JSON.stringify(BASELINE_PLANS[state.activeDietPlan]));
+      }
+      saveState();
+      renderApp();
+      showToast('Reset to baseline portions');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: TRAVEL MACRO ROULETTE (SEARCHABLE BANK)
+    // =========================================================================
+    function renderTravelTab() {
+      const selected = state.travelSelectedIds.map(id => TRAVEL_ITEMS.find(x => x.id === id)).filter(Boolean);
+      const totCal = selected.reduce((s, x) => s + x.cal, 0);
+      const totP   = selected.reduce((s, x) => s + x.p, 0);
+      const totC   = selected.reduce((s, x) => s + x.c, 0);
+      const totF   = selected.reduce((s, x) => s + x.f, 0);
+      const pct    = Math.min(100, Math.round((totCal / state.travelTarget) * 100));
+
+      const q = (state.travelSearch || '').trim().toLowerCase();
+      const filteredBank = q
+        ? TRAVEL_ITEMS.filter(it => it.name.toLowerCase().includes(q) || it.chain.toLowerCase().includes(q))
+        : TRAVEL_ITEMS;
+
+      return `
+        <!-- Calorie Tier & Spin Button -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Travel Calorie Target</span>
+            <div class="flex gap-1.5">
+              ${[1500, 1700, 2000].map(t => `
+                <button onclick="setTravelTarget(${t})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.travelTarget === t ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                  ${t}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button onclick="spinMacroRoulette()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            🎲 SPIN MACRO ROULETTE (${state.travelTarget} CAL)
+          </button>
+
+          <!-- Current Travel Day Summary -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-300">${totCal} / ${state.travelTarget} cal</span>
+              <span class="text-emerald-400">${totP}g Protein • ${totC}g C • ${totF}g F</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${totCal > state.travelTarget + 120 ? 'bg-rose-500' : 'bg-emerald-400'} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current Travel Lineup -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Today's Travel Lineup (${selected.length})</h3>
+            ${selected.length ? `<button onclick="clearTravelDay()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300">Clear</button>` : ''}
+          </div>
+          ${selected.length ? selected.map((item, idx) => `
+            <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800/80 rounded-xl px-3 py-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase text-emerald-400">${item.chain}</span>
+                <div class="text-xs font-bold text-white">${item.name}</div>
+                <div class="text-[11px] text-slate-400">${item.cal} cal • <b class="text-slate-200">${item.p}g P</b> • ${item.c}g C • ${item.f}g F</div>
+              </div>
+              <button onclick="removeTravelItem(${idx})" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 font-bold text-xs shrink-0">✕</button>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-500 text-center py-3">Spin Macro Roulette or tap items below to build your day.</p>'}
+        </div>
+
+        <!-- Searchable Mix-and-Match Bank -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Eastern U.S. Bank (${filteredBank.length})</h3>
+          </div>
+          <input type="text" placeholder="Search chain or item (e.g. Starbucks, Chick-fil-A)..." value="${state.travelSearch || ''}"
+            oninput="setTravelSearch(this.value)"
+            class="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none" />
+          <div id="travel-bank-list" class="grid grid-cols-1 gap-2">
+            ${renderTravelBankItems(filteredBank)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTravelBankItems(items) {
+      if (!items.length) return '<p class="text-xs text-slate-500 text-center py-4">No matching items found.</p>';
+      return items.map(item => `
+        <button onclick="addTravelItem('${item.id}')" class="w-full text-left bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between active:scale-[0.99] transition">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-emerald-400">${item.chain}</span>
+            <div class="text-xs font-bold text-slate-100">${item.name}</div>
+            <div class="text-[11px] text-slate-400">${item.cal} cal • <span class="text-white font-semibold">${item.p}g P</span> • ${item.c}g C • ${item.f}g F</div>
+          </div>
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-black flex items-center justify-center text-sm shrink-0">+</span>
+        </button>
+      `).join('');
+    }
+
+    function setTravelSearch(val) {
+      state.travelSearch = val;
+      const q = val.trim().toLowerCase();
+      const filtered = q
+        ? TRAVEL_ITEMS.filter(it => it.name.toLowerCase().includes(q) || it.chain.toLowerCase().includes(q))
+        : TRAVEL_ITEMS;
+      const listEl = document.getElementById('travel-bank-list');
+      if (listEl) listEl.innerHTML = renderTravelBankItems(filtered);
+    }
+
+    function setTravelTarget(t) { state.travelTarget = t; saveState(); renderApp(); }
+    function addTravelItem(id) { state.travelSelectedIds.push(id); saveState(); renderApp(); showToast('Added to Travel Lineup'); }
+    function removeTravelItem(idx) { state.travelSelectedIds.splice(idx, 1); saveState(); renderApp(); }
+    function clearTravelDay() { state.travelSelectedIds = []; saveState(); renderApp(); }
+
+    function spinMacroRoulette() {
+      const target = state.travelTarget;
+      const breakfasts = TRAVEL_ITEMS.filter(x => x.cat === 'breakfast');
+      const meals = TRAVEL_ITEMS.filter(x => x.cat === 'meal');
+      const snacks = TRAVEL_ITEMS.filter(x => x.cat === 'snack');
+
+      let bestCombo = [];
+      let bestScore = -1;
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const pick = [];
+        let cal = 0, pro = 0;
+        const b = breakfasts[Math.floor(Math.random() * breakfasts.length)];
+        pick.push(b); cal += b.cal; pro += b.p;
+
+        // Add meals & snacks until near target
+        const pool = [...meals, ...snacks];
+        for (let k = 0; k < 6; k++) {
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          if (cal + item.cal <= target + 75) {
+            pick.push(item);
+            cal += item.cal;
+            pro += item.p;
+          }
+          if (cal >= target - 120) break;
+        }
+        const diff = Math.abs(target - cal);
+        const score = pro * 2 - diff * 0.4;
+        if (score > bestScore && cal >= target - 200) {
+          bestScore = score;
+          bestCombo = pick.map(x => x.id);
+        }
+      }
+
+      state.travelSelectedIds = bestCombo;
+      saveState();
+      renderApp();
+      showToast('Spun a fresh high-protein travel day!');
+    }
+
+    // =========================================================================
+    // 9. TAB 4: WEIGH-IN & SLEEP (FULL YEAR + MONTH FILTER + SLEEP VS PR)
+    // =========================================================================
+    function renderWeighInTab() {
+      const allData = getWeighinsWithRollingAvg();
+      const data = state.weighinMonthFilter === 'all'
+        ? allData
+        : allData.filter(d => parseInt(d.date.split('-')[1], 10) === parseInt(state.weighinMonthFilter, 10));
+
+      const today = new Date().toISOString().split('T')[0];
+      const latest = data.length ? data[data.length - 1] : null;
+      const sleepEntries = data.filter(x => !isNaN(parseFloat(x.sleep)) && parseFloat(x.sleep) > 0);
+      const avgSleep = sleepEntries.length ? sleepEntries.reduce((s, x) => s + parseFloat(x.sleep), 0) / sleepEntries.length : null;
+      const avgWeight = data.length ? data.reduce((s, x) => s + parseFloat(x.weight), 0) / data.length : null;
+
+      // Sleep vs PR Detector: compare PR/UP rate on weeks with avg sleep >= 7 vs < 7
+      let goodSleepPRs = 0, goodSleepTotal = 0, lowSleepPRs = 0, lowSleepTotal = 0;
+      const weekSleepMap = {};
+      allData.forEach(entry => {
+        const d = new Date(entry.date + 'T00:00:00');
+        if (!isNaN(d) && !isNaN(parseFloat(entry.sleep))) {
+          const startOfYear = new Date(d.getFullYear(), 0, 1);
+          const wk = Math.min(52, Math.max(1, Math.ceil((((d - startOfYear) / 86400000) + startOfYear.getDay() + 1) / 7)));
+          if (!weekSleepMap[wk]) weekSleepMap[wk] = [];
+          weekSleepMap[wk].push(parseFloat(entry.sleep));
+        }
+      });
+      for (let w = 1; w <= 52; w++) {
+        if (!weekSleepMap[w] || !weekSleepMap[w].length) continue;
+        const wkAvgSleep = weekSleepMap[w].reduce((a, b) => a + b, 0) / weekSleepMap[w].length;
+        for (const ex of EXERCISES) {
+          const m = computeExerciseMetrics(ex, w);
+          if (m.hasData && m.status && m.status.code !== 'BASE') {
+            const isWin = (m.status.code === 'PR' || m.status.code === 'UP');
+            if (wkAvgSleep >= 7) { goodSleepTotal++; if (isWin) goodSleepPRs++; }
+            else { lowSleepTotal++; if (isWin) lowSleepPRs++; }
+          }
+        }
+      }
+
+      let sleepBadge = { text: 'Log sleep & workouts to compare PR hit rates', cls: 'border-slate-800 bg-slate-900/90 text-slate-400', icon: '🌙' };
+      if (goodSleepTotal > 0 || lowSleepTotal > 0) {
+        const gPct = goodSleepTotal ? Math.round((goodSleepPRs / goodSleepTotal) * 100) + '%' : '—';
+        const lPct = lowSleepTotal ? Math.round((lowSleepPRs / lowSleepTotal) * 100) + '%' : '—';
+        sleepBadge = {
+          text: `≥7h Sleep PR Rate: ${gPct}  |  <7h Sleep PR Rate: ${lPct}`,
+          cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+          icon: '📊'
+        };
+      } else if (avgSleep !== null) {
+        sleepBadge = avgSleep < 7
+          ? { text: `Avg Sleep: ${avgSleep.toFixed(1)}h — Under 7h target. Recovery at risk.`, cls: 'border-rose-500/40 bg-rose-500/10 text-rose-300', icon: '⚠️' }
+          : { text: `Avg Sleep: ${avgSleep.toFixed(1)}h — Prime recovery zone!`, cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300', icon: '✅' };
+      }
+
+      return `
+        <!-- Quick Add Form -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Log Daily Weigh-In &amp; Sleep</h2>
+            <select onchange="setWeighinMonthFilter(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 focus:border-emerald-500 focus:outline-none">
+              <option value="all" ${state.weighinMonthFilter === 'all' ? 'selected' : ''}>All Year</option>
+              ${MONTHS.map(m => `<option value="${m.id}" ${String(state.weighinMonthFilter) === String(m.id) ? 'selected' : ''}>${m.code} (${m.name})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Date</label>
+              <input id="wi-date" type="date" value="${today}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2.5 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Weight (lb)</label>
+              <input id="wi-weight" type="number" step="0.1" inputmode="decimal" placeholder="182.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2.5 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Sleep (hrs)</label>
+              <input id="wi-sleep" type="number" step="0.5" inputmode="decimal" placeholder="7.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2.5 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+          <button onclick="addWeighIn()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-[0.98] transition">
+            + Save Entry
+          </button>
+        </div>
+
+        <!-- Period Summary Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl py-2.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">Period Avg Wt</div>
+            <div class="text-sm font-black text-white tabular-nums">${avgWeight ? avgWeight.toFixed(1) + ' lb' : '—'}</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl py-2.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">Latest 7d Avg</div>
+            <div class="text-sm font-black text-emerald-400 tabular-nums">${latest && latest.avg7 ? latest.avg7.toFixed(1) + ' lb' : '—'}</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl py-2.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">Avg Sleep</div>
+            <div class="text-sm font-black text-violet-300 tabular-nums">${avgSleep ? avgSleep.toFixed(1) + ' h' : '—'}</div>
+          </div>
+        </div>
+
+        <!-- Sleep vs PR Detector -->
+        <div class="border rounded-2xl p-3.5 flex items-center gap-3 ${sleepBadge.cls}">
+          <span class="text-xl">${sleepBadge.icon}</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">Sleep vs. PR Detector</div>
+            <div class="text-xs font-bold mt-0.5">${sleepBadge.text}</div>
+          </div>
+        </div>
+
+        <!-- Weight + 7-Day Rolling Avg SVG Chart -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Body Weight &amp; 7-Day Avg</h3>
+            <span class="text-xs font-extrabold text-emerald-400">${latest && latest.avg7 ? latest.avg7.toFixed(1) + ' lb avg' : '—'}</span>
+          </div>
+          ${renderLineChartSVG(data, 'weight', 'avg7', '#38bdf8', '#10b981', 'lb')}
+          <div class="flex items-center justify-center gap-4 text-[10px] font-bold text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> Daily Weight</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> 7-Day Avg</span>
+          </div>
+        </div>
+
+        <!-- Hours Slept SVG Chart -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Hours Slept</h3>
+            <span class="text-[10px] font-bold text-slate-400">Target: 7.0+ hrs</span>
+          </div>
+          ${renderLineChartSVG(data, 'sleep', null, '#a78bfa', null, 'h', 7)}
+        </div>
+
+        <!-- Recent History -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Recent Entries</h3>
+          ${data.length ? [...data].reverse().slice(0, 14).map(row => `
+            <div class="flex items-center justify-between text-xs bg-slate-950/70 border border-slate-800/70 rounded-xl px-3 py-2">
+              <span class="font-bold text-slate-300">${row.date}</span>
+              <div class="flex items-center gap-3 tabular-nums">
+                <span class="font-extrabold text-white">${row.weight} lb</span>
+                <span class="text-emerald-400 font-bold">(${row.avg7 ? row.avg7.toFixed(1) : '—'})</span>
+                <span class="text-violet-300 font-bold">${row.sleep ? row.sleep + 'h' : '—'}</span>
+                <button onclick="deleteWeighIn('${row.date}')" class="text-slate-600 hover:text-rose-400 pl-1">✕</button>
+              </div>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-500 text-center py-3">No weigh-ins logged yet.</p>'}
+        </div>
+      `;
+    }
+
+    function renderLineChartSVG(data, key1, key2, color1, color2, unit, refLine = null) {
+      const valid = data.filter(d => !isNaN(parseFloat(d[key1])));
+      if (valid.length < 2) {
+        return `<div class="h-32 flex items-center justify-center text-xs text-slate-500 bg-slate-950/60 rounded-xl">Log at least 2 days to see trend chart</div>`;
+      }
+      const W = 340, H = 120, pad = 22;
+      const vals = valid.flatMap(d => [parseFloat(d[key1]), key2 && d[key2] ? parseFloat(d[key2]) : null]).filter(v => v !== null);
+      if (refLine !== null) vals.push(refLine);
+      const minV = Math.min(...vals) - 1;
+      const maxV = Math.max(...vals) + 1;
+      const span = maxV - minV || 1;
+
+      const xPos = i => pad + (i / (valid.length - 1)) * (W - pad * 2);
+      const yPos = v => H - pad - ((v - minV) / span) * (H - pad * 2);
+
+      const pts1 = valid.map((d, i) => `${xPos(i).toFixed(1)},${yPos(parseFloat(d[key1])).toFixed(1)}`).join(' ');
+      const pts2 = key2 ? valid.map((d, i) => `${xPos(i).toFixed(1)},${yPos(parseFloat(d[key2])).toFixed(1)}`).join(' ') : '';
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 bg-slate-950/70 rounded-xl">
+          ${refLine !== null ? `<line x1="${pad}" y1="${yPos(refLine)}" x2="${W - pad}" y2="${yPos(refLine)}" stroke="#f43f5e" stroke-dasharray="4 3" stroke-width="1" opacity="0.6" />` : ''}
+          <polyline fill="none" stroke="${color1}" stroke-width="2" points="${pts1}" />
+          ${pts2 ? `<polyline fill="none" stroke="${color2}" stroke-width="2.5" points="${pts2}" />` : ''}
+          ${valid.map((d, i) => `<circle cx="${xPos(i)}" cy="${yPos(parseFloat(d[key1]))}" r="2.8" fill="${color1}" />`).join('')}
+          <text x="${pad}" y="14" fill="#94a3b8" font-size="9" font-weight="700">${maxV.toFixed(0)}${unit}</text>
+          <text x="${pad}" y="${H - 6}" fill="#94a3b8" font-size="9" font-weight="700">${minV.toFixed(0)}${unit}</text>
+        </svg>
+      `;
+    }
+
+    function setWeighinMonthFilter(val) {
+      state.weighinMonthFilter = val;
+      saveState();
+      renderApp();
+    }
+
+    function addWeighIn() {
+      const date = document.getElementById('wi-date').value;
+      const weight = parseFloat(document.getElementById('wi-weight').value);
+      const sleep = parseFloat(document.getElementById('wi-sleep').value);
+      if (!date || isNaN(weight)) {
+        showToast('Enter a valid date and weight');
+        return;
+      }
+      const existingIdx = state.weighins.findIndex(x => x.date === date);
+      const entry = { date, weight, sleep: isNaN(sleep) ? '' : sleep };
+      if (existingIdx >= 0) state.weighins[existingIdx] = entry;
+      else state.weighins.push(entry);
+      saveState();
+      renderApp();
+      showToast('Weigh-in saved');
+    }
+
+    function deleteWeighIn(date) {
+      state.weighins = state.weighins.filter(x => x.date !== date);
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 10. TAB 5: DASHBOARD (52-WEEK ANNUAL PROGRESS & CRAZY FUN STATS)
+    // =========================================================================
+    function renderDashboardTab() {
+      const wi = getWeighinsWithRollingAvg();
+      const bw = wi.length && wi[wi.length - 1].avg7 ? wi[wi.length - 1].avg7 : 180;
+      const bwSource = wi.length ? `${bw.toFixed(1)} lb (7-day avg)` : '180 lb (default)';
+
+      let totalTonnage = 0;
+      const weeklySplit = Array.from({ length: 52 }, (_, i) => ({ w: i + 1, Push: 0, Pull: 0, Legs: 0 }));
+      const monthlySplit = MONTHS.map(m => ({ id: m.id, label: m.code, Push: 0, Pull: 0, Legs: 0 }));
+      const best1RM = { d1_bench: 0, d3_squat: 0, d3_rdl: 0, d2_pull: 0 };
+
+      for (let w = 1; w <= 52; w++) {
+        const mIdx = MONTHS.findIndex(m => m.weeks.includes(w));
+        for (const ex of EXERCISES) {
+          const m = computeExerciseMetrics(ex, w);
+          if (m.hasData) {
+            totalTonnage += m.vol;
+            if (weeklySplit[w - 1][ex.group] !== undefined) {
+              weeklySplit[w - 1][ex.group] += m.vol;
+              if (mIdx >= 0) monthlySplit[mIdx][ex.group] += m.vol;
+            }
+            if (best1RM[ex.id] !== undefined && m.est1RM > best1RM[ex.id]) {
+              best1RM[ex.id] = m.est1RM;
+            }
+          }
+        }
+      }
+
+      const bossLifts = [
+        { id: 'd1_bench', name: 'Bench Press',       thresholds: [0.75, 1.0, 1.25, 1.5] },
+        { id: 'd3_squat', name: 'Back Squats',       thresholds: [1.0,  1.25, 1.5, 2.0] },
+        { id: 'd3_rdl',   name: 'RDLs',              thresholds: [1.0,  1.25, 1.5, 1.85] },
+        { id: 'd2_pull',  name: 'Pull-ups / Pulldn', thresholds: [0.75, 1.0, 1.2, 1.4] }
+      ];
+
+      function getTier(ratio, th) {
+        if (ratio >= th[3]) return { label: 'BOSS',   cls: 'bg-purple-500/20 text-purple-300 border-purple-500/40' };
+        if (ratio >= th[2]) return { label: 'GOLD',   cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+        if (ratio >= th[1]) return { label: 'SILVER', cls: 'bg-slate-400/20 text-slate-200 border-slate-400/40' };
+        if (ratio >= th[0]) return { label: 'BRONZE', cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40' };
+        return { label: 'ROOKIE', cls: 'bg-slate-800 text-slate-400 border-slate-700' };
+      }
+
+      const activeMonthObj = MONTHS.find(m => m.id === state.selectedMonth) || MONTHS[0];
+      const chartBars = state.dashChartMode === 'month'
+        ? monthlySplit
+        : activeMonthObj.weeks.map(w => ({ label: 'W' + w, ...weeklySplit[w - 1] }));
+      const maxSplitVol = Math.max(1000, ...chartBars.map(x => Math.max(x.Push, x.Pull, x.Legs)));
+
+      return `
+        <!-- Strength-to-Bodyweight Boss Tiers -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Strength-to-BW Boss Tiers</h2>
+            <span class="text-[10px] font-bold text-slate-400">BW: ${bwSource}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${bossLifts.map(lift => {
+              const rm = best1RM[lift.id];
+              const ratio = rm > 0 ? rm / bw : 0;
+              const tier = getTier(ratio, lift.thresholds);
+              return `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-bold text-slate-300 truncate">${lift.name}</span>
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded border ${tier.cls}">${tier.label}</span>
+                  </div>
+                  <div class="text-lg font-black text-white tabular-nums">${rm > 0 ? Math.round(rm) + ' lb' : '—'}</div>
+                  <div class="text-[10px] font-semibold text-emerald-400">${ratio > 0 ? ratio.toFixed(2) + '× BW' : 'Log sets to rank'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Cumulative Annual Tonnage Absurd Equivalents -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Annual Tonnage (52 Weeks)</h2>
+            <span class="text-lg font-black text-white tabular-nums">${totalTonnage.toLocaleString()} lbs</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-lg">🚗</div>
+              <div class="text-sm font-black text-white tabular-nums">${(totalTonnage / 3000).toFixed(1)}</div>
+              <div class="text-[10px] font-semibold text-slate-400">Honda Civics</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-lg">🦖</div>
+              <div class="text-sm font-black text-white tabular-nums">${(totalTonnage / 15000).toFixed(2)}</div>
+              <div class="text-[10px] font-semibold text-slate-400">T-Rexes</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-lg">🐋</div>
+              <div class="text-sm font-black text-white tabular-nums">${(totalTonnage / 300000).toFixed(3)}</div>
+              <div class="text-[10px] font-semibold text-slate-400">Blue Whales</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly / Monthly Split Volume Chart -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Split Volume</h2>
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button onclick="setDashChartMode('month')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${state.dashChartMode === 'month' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">By Month (M1–M12)</button>
+              <button onclick="setDashChartMode('week')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${state.dashChartMode === 'week' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">By Week (${activeMonthObj.code})</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-3 text-[10px] font-bold">
+            <span class="text-emerald-400">■ Push</span>
+            <span class="text-sky-400">■ Pull</span>
+            <span class="text-amber-400">■ Legs</span>
+          </div>
+          <div class="h-36 flex items-end gap-1.5 pt-2 px-1 bg-slate-950/70 rounded-xl">
+            ${chartBars.map(bar => `
+              <div class="flex-1 flex flex-col items-center h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-[1px] h-28">
+                  <div class="w-1/3 bg-emerald-400 rounded-t-sm" style="height:${Math.round((bar.Push / maxSplitVol) * 100)}%"></div>
+                  <div class="w-1/3 bg-sky-400 rounded-t-sm" style="height:${Math.round((bar.Pull / maxSplitVol) * 100)}%"></div>
+                  <div class="w-1/3 bg-amber-400 rounded-t-sm" style="height:${Math.round((bar.Legs / maxSplitVol) * 100)}%"></div>
+                </div>
+                <span class="text-[9px] font-bold text-slate-500 mt-1">${bar.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Data Controls: Export CSV, Load Sample, Clear All -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Data &amp; Backup</h2>
+          <button onclick="exportToCSV()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-[0.98] transition">
+            📥 Export Workouts &amp; Weigh-Ins to CSV / Excel
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="confirmLoadSample()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs transition">
+              ⚡ Load Sample Data
+            </button>
+            <button onclick="confirmClearAll()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-400 font-bold text-xs transition">
+              🗑 Clear All Data
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setDashChartMode(mode) {
+      state.dashChartMode = mode;
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 11. EXPORT CSV (52 WEEKS) & MULTI-MONTH SAMPLE DATA GENERATOR
+    // =========================================================================
+    function exportToCSV() {
+      let csv = 'SECTION,Week/Date,Split/Metric,Exercise/Weight,Weight/Sleep,S1,S2,S3,S4,Volume,AvgReps,Est1RM\n';
+      for (let w = 1; w <= 52; w++) {
+        for (const ex of EXERCISES) {
+          const entry = getWorkoutEntry(w, ex.id);
+          const m = computeExerciseMetrics(ex, w);
+          if (m.hasData) {
+            const s = entry.s || [];
+            csv += `WORKOUT,W${w},${ex.split},"${ex.name}",${entry.w},${s[0]||''},${s[1]||''},${s[2]||''},${s[3]||''},${m.vol},${m.avgReps.toFixed(1)},${Math.round(m.est1RM)}\n`;
+          }
+        }
+      }
+      for (const row of getWeighinsWithRollingAvg()) {
+        csv += `WEIGHIN,${row.date},BodyWeight,${row.weight},${row.sleep||''},,,,,,7DayAvg,${row.avg7 ? row.avg7.toFixed(1) : ''}\n`;
+      }
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `iron_macro_export_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported for Excel!');
+    }
+
+    function confirmLoadSample() {
+      openConfirmModal(
+        'Load Multi-Month Sample Data?',
+        'This will populate Months 1–3 (Weeks 1–10) of workouts and 24 days of weigh-ins & sleep so all annual charts, Boss Tiers, and Sleep vs. PR stats come alive.',
+        loadSampleData
+      );
+    }
+
+    function loadSampleData() {
+      const sampleWeights = {
+        d1_bench: 185, d1_incdb: 65, d1_mshld: 95, d1_clat: 20, d1_tri: 70,
+        d2_pull: 165, d2_csrow: 90, d2_fpl: 45, d2_curl: 35, d2_pcurl: 55,
+        d3_squat: 225, d3_rdl: 195, d3_lprs: 360, d3_scalf: 135, d3_ccrn: 70,
+        d5_dbsh: 55, d5_mben: 145, d5_pec: 120, d5_smlat: 75, d5_ohtri: 60,
+        d6_npull: 155, d6_dbrow: 70, d6_scrow: 120, d6_rpec: 95, d6_phamm: 50,
+        d7_hcurl: 110, d7_lplng: 320, d7_lext: 130, d7_scalf: 90, d7_hleg: 10
+      };
+      for (let w = 1; w <= 10; w++) {
+        const wk = 'W' + w;
+        state.workouts[wk] = {};
+        const jumps = Math.floor((w - 1) / 3);
+        const cyclePos = (w - 1) % 3;
+        for (const ex of EXERCISES) {
+          const baseW = sampleWeights[ex.id] || 100;
+          const weight = baseW + jumps * ex.step;
+          const baseRep = Math.min(ex.cutoff, ex.minRep + 1 + cyclePos * 2);
+          const sets = Array.from({ length: ex.sets }, (_, i) => Math.max(ex.minRep, baseRep - (i === ex.sets - 1 ? 1 : 0)));
+          state.workouts[wk][ex.id] = { w: weight, s: sets };
+        }
+      }
+      // 24 sample weigh-ins across Jan-Mar 2026
+      const sampleWI = [];
+      let wt = 186.0;
+      const start = new Date('2026-01-04T00:00:00');
+      for (let i = 0; i < 24; i++) {
+        const d = new Date(start.getTime() + i * 3 * 86400000);
+        wt = Math.round((wt - 0.18 + (i % 3 === 0 ? 0.25 : -0.1)) * 10) / 10;
+        const slp = (i % 4 === 0) ? 6.0 : (i % 2 === 0 ? 7.5 : 8.0);
+        sampleWI.push({ date: d.toISOString().split('T')[0], weight: wt, sleep: slp });
+      }
+      state.weighins = sampleWI;
+      saveState();
+      renderApp();
+      showToast('10 weeks of sample data loaded!');
+    }
+
+    function confirmClearAll() {
+      openConfirmModal(
+        'Clear All Data?',
+        'This will permanently erase all logged workouts, weigh-ins, and reset diet sliders on this device.',
+        () => {
+          state = getDefaultState();
+          saveState();
+          renderApp();
+          showToast('All data cleared');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 12. NAVIGATION & MAIN RENDER LOOP
+    // =========================================================================
+    const SUBTITLES = {
+      workout:   '52-Week PPL Progressive Overload',
+      diet:      'Calibrated Slider Meal Plans',
+      travel:    'Eastern U.S. Macro Roulette',
+      weighin:   '365-Day Weigh-In & Sleep',
+      dashboard: 'Annual Boss Tiers & Tonnage'
+    };
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderApp() {
+      // Update subtitle & nav active states
+      document.getElementById('header-subtitle').textContent = SUBTITLES[state.activeTab] || '';
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-emerald-400', 'bg-emerald-500/10');
+        btn.classList.add('text-slate-500');
+      });
+      const activeNav = document.getElementById('nav-' + state.activeTab);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-500');
+        activeNav.classList.add('text-emerald-400', 'bg-emerald-500/10');
+      }
+
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'workout') container.innerHTML = renderWorkoutTab();
+      else if (state.activeTab === 'diet') container.innerHTML = renderDietTab();
+      else if (state.activeTab === 'travel') container.innerHTML = renderTravelTab();
+      else if (state.activeTab === 'weighin') container.innerHTML = renderWeighInTab();
+      else if (state.activeTab === 'dashboard') container.innerHTML = renderDashboardTab();
+    }
+
+    // Boot app
+    renderApp();
+  </script>
+</body>
+</html>
