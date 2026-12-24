@@ -2,8 +2,15 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Iron &amp; Macro Tracker (52-Week Edition)</title>
+  <!-- Full-Screen Home Screen App (PWA) Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Iron & Macro" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%23070b14'/%3E%3Crect x='8' y='8' width='84' height='84' rx='18' fill='url(%23g)'/%3E%3Cg stroke='%23070b14' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Crect x='18' y='40' width='8' height='20' rx='2' fill='%23070b14'/%3E%3Crect x='74' y='40' width='8' height='20' rx='2' fill='%23070b14'/%3E%3Crect x='29' y='30' width='9' height='40' rx='2' fill='%23070b14'/%3E%3Crect x='62' y='30' width='9' height='40' rx='2' fill='%23070b14'/%3E%3Cline x1='38' y1='50' x2='62' y2='50'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,12 +79,15 @@
       margin: 0;
     }
     input[type="number"] { -moz-appearance: textfield; }
+    /* Safe-area spacing for iPhone notch / Dynamic Island & home indicator */
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   </style>
 </head>
 <body class="min-h-screen pb-28 selection:bg-emerald-500/30">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 pb-3 pt-safe">
     <div class="max-w-xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
@@ -1792,35 +1802,33 @@
     // =========================================================================
     // 12. NAVIGATION & MAIN RENDER LOOP
     // =========================================================================
-    const SUBTITLES = {
-      workout:   '52-Week PPL Progressive Overload',
-      diet:      'Calibrated Slider Meal Plans',
-      travel:    'Eastern U.S. Macro Roulette',
-      weighin:   '365-Day Weigh-In & Sleep',
-      dashboard: 'Annual Boss Tiers & Tonnage'
-    };
-
     function switchTab(tab) {
       state.activeTab = tab;
       saveState();
       renderApp();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
 
     function renderApp() {
-      // Update subtitle & nav active states
-      document.getElementById('header-subtitle').textContent = SUBTITLES[state.activeTab] || '';
+      const subtitles = {
+        workout: '52-Week PPL Progressive Overload',
+        diet: 'Calibrated Meal Plans & Sliders',
+        travel: 'Eastern U.S. Macro Roulette',
+        weighin: 'Daily Weigh-In & Sleep Trends',
+        dashboard: 'Annual Progress & Boss Tiers'
+      };
+      const subEl = document.getElementById('header-subtitle');
+      if (subEl) subEl.textContent = subtitles[state.activeTab] || subtitles.workout;
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-emerald-400', 'bg-emerald-500/10');
-        btn.classList.add('text-slate-500');
+        const isActive = btn.id === 'nav-' + state.activeTab;
+        btn.classList.toggle('text-emerald-400', isActive);
+        btn.classList.toggle('bg-emerald-500/10', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
       });
-      const activeNav = document.getElementById('nav-' + state.activeTab);
-      if (activeNav) {
-        activeNav.classList.remove('text-slate-500');
-        activeNav.classList.add('text-emerald-400', 'bg-emerald-500/10');
-      }
 
       const container = document.getElementById('app-content');
+      if (!container) return;
       if (state.activeTab === 'workout') container.innerHTML = renderWorkoutTab();
       else if (state.activeTab === 'diet') container.innerHTML = renderDietTab();
       else if (state.activeTab === 'travel') container.innerHTML = renderTravelTab();
@@ -1828,7 +1836,88 @@
       else if (state.activeTab === 'dashboard') container.innerHTML = renderDashboardTab();
     }
 
+    // =========================================================================
+    // 13. FULL-SCREEN PWA ICON & MANIFEST GENERATOR (iOS + ANDROID)
+    // =========================================================================
+    function initAppIconAndManifest() {
+      try {
+        function createIconPng(size) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Dark slate background
+          ctx.fillStyle = '#070b14';
+          ctx.fillRect(0, 0, size, size);
+
+          // Emerald-to-teal gradient rounded tile
+          const pad = size * 0.08;
+          const w = size - pad * 2;
+          const r = size * 0.18;
+          const grad = ctx.createLinearGradient(pad, pad, size - pad, size - pad);
+          grad.addColorStop(0, '#34d399');
+          grad.addColorStop(1, '#0d9488');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(pad + r, pad);
+          ctx.arcTo(pad + w, pad, pad + w, pad + w, r);
+          ctx.arcTo(pad + w, pad + w, pad, pad + w, r);
+          ctx.arcTo(pad, pad + w, pad, pad, r);
+          ctx.arcTo(pad, pad, pad + w, pad, r);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp barbell glyph
+          ctx.fillStyle = '#070b14';
+          const barY = size * 0.46;
+          const barH = size * 0.08;
+          ctx.fillRect(size * 0.36, barY, size * 0.28, barH);
+          // Inner plates
+          ctx.fillRect(size * 0.27, size * 0.28, size * 0.10, size * 0.44);
+          ctx.fillRect(size * 0.63, size * 0.28, size * 0.10, size * 0.44);
+          // Outer plates
+          ctx.fillRect(size * 0.16, size * 0.37, size * 0.08, size * 0.26);
+          ctx.fillRect(size * 0.76, size * 0.37, size * 0.08, size * 0.26);
+
+          return canvas.toDataURL('image/png');
+        }
+
+        const icon180 = createIconPng(180);
+        const icon512 = createIconPng(512);
+
+        // Set iOS Home Screen Icon (PNG)
+        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleLink) {
+          appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          document.head.appendChild(appleLink);
+        }
+        appleLink.href = icon180;
+
+        // Set Android/Chrome Web App Manifest for full-screen standalone launch
+        const manifest = {
+          name: 'Iron & Macro Tracker',
+          short_name: 'Iron & Macro',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#070b14',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    }
+
     // Boot app
+    initAppIconAndManifest();
     renderApp();
   </script>
 </body>
