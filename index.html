@@ -1674,24 +1674,33 @@
           </div>
           <div class="h-36 flex items-end gap-1.5 pt-2 px-1 bg-slate-950/70 rounded-xl">
             ${chartBars.map(bar => `
-              <div class="flex-1 flex flex-col items-center h-full justify-end">
-                <div class="w-full flex items-end justify-center gap-[1px] h-28">
-                  <div class="w-1/3 bg-emerald-400 rounded-t-sm" style="height:${Math.round((bar.Push / maxSplitVol) * 100)}%"></div>
-                  <div class="w-1/3 bg-sky-400 rounded-t-sm" style="height:${Math.round((bar.Pull / maxSplitVol) * 100)}%"></div>
-                  <div class="w-1/3 bg-amber-400 rounded-t-sm" style="height:${Math.round((bar.Legs / maxSplitVol) * 100)}%"></div>
+              <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0">
+                <div class="w-full flex-1 flex items-end justify-center gap-0.5 px-0.5">
+                  <div class="flex-1 bg-emerald-400/90 rounded-t-sm transition-all" style="height: ${Math.max(3, Math.round((bar.Push / maxSplitVol) * 100))}%" title="Push: ${bar.Push.toLocaleString()} lb"></div>
+                  <div class="flex-1 bg-sky-400/90 rounded-t-sm transition-all" style="height: ${Math.max(3, Math.round((bar.Pull / maxSplitVol) * 100))}%" title="Pull: ${bar.Pull.toLocaleString()} lb"></div>
+                  <div class="flex-1 bg-amber-400/90 rounded-t-sm transition-all" style="height: ${Math.max(3, Math.round((bar.Legs / maxSplitVol) * 100))}%" title="Legs: ${bar.Legs.toLocaleString()} lb"></div>
                 </div>
-                <span class="text-[9px] font-bold text-slate-500 mt-1">${bar.label}</span>
+                <span class="text-[9px] font-bold text-slate-400 pb-1 truncate">${bar.label}</span>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- Data Controls: Export CSV, Load Sample, Clear All -->
+        <!-- Data Controls: Export CSV, Backup/Restore, Load Sample, Clear All -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Data &amp; Backup</h2>
           <button onclick="exportToCSV()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-[0.98] transition">
             📥 Export Workouts &amp; Weigh-Ins to CSV / Excel
           </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="backupAllData()" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-extrabold text-xs active:scale-[0.98] transition">
+              💾 Save Backup
+            </button>
+            <button onclick="triggerRestoreBackup()" class="py-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 font-extrabold text-xs active:scale-[0.98] transition">
+              📂 Restore Backup
+            </button>
+          </div>
+          <input id="restore-file-input" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
           <div class="grid grid-cols-2 gap-2">
             <button onclick="confirmLoadSample()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs transition">
               ⚡ Load Sample Data
@@ -1700,6 +1709,9 @@
               🗑 Clear All Data
             </button>
           </div>
+          <p class="text-[10px] text-slate-500 leading-relaxed pt-0.5">
+            Tip: Clearing browser cookies wipes local data. Tap <b class="text-slate-300">Save Backup</b> every couple weeks so you can restore everything in 1 tap.
+          </p>
         </div>
       `;
     }
@@ -1711,22 +1723,23 @@
     }
 
     // =========================================================================
-    // 11. EXPORT CSV (52 WEEKS) & MULTI-MONTH SAMPLE DATA GENERATOR
+    // 11. EXPORT CSV (52 WEEKS), JSON BACKUP/RESTORE & SAMPLE DATA GENERATOR
     // =========================================================================
     function exportToCSV() {
-      let csv = 'SECTION,Week/Date,Split/Metric,Exercise/Weight,Weight/Sleep,S1,S2,S3,S4,Volume,AvgReps,Est1RM\n';
+      let csv = 'SECTION,Week/Date,Split/Metric,Exercise/Weight,Weight/Sleep,S1,S2,S3,S4,Volume,AvgReps,Est1RM,Deload\n';
       for (let w = 1; w <= 52; w++) {
+        const isDeload = !!(state.deloadWeeks && state.deloadWeeks['W' + w]);
         for (const ex of EXERCISES) {
           const entry = getWorkoutEntry(w, ex.id);
           const m = computeExerciseMetrics(ex, w);
           if (m.hasData) {
             const s = entry.s || [];
-            csv += `WORKOUT,W${w},${ex.split},"${ex.name}",${entry.w},${s[0]||''},${s[1]||''},${s[2]||''},${s[3]||''},${m.vol},${m.avgReps.toFixed(1)},${Math.round(m.est1RM)}\n`;
+            csv += `WORKOUT,W${w},${ex.split},"${ex.name}",${entry.w},${s[0]||''},${s[1]||''},${s[2]||''},${s[3]||''},${m.vol},${m.avgReps.toFixed(1)},${Math.round(m.est1RM)},${isDeload ? 'YES' : 'NO'}\n`;
           }
         }
       }
       for (const row of getWeighinsWithRollingAvg()) {
-        csv += `WEIGHIN,${row.date},BodyWeight,${row.weight},${row.sleep||''},,,,,,7DayAvg,${row.avg7 ? row.avg7.toFixed(1) : ''}\n`;
+        csv += `WEIGHIN,${row.date},BodyWeight,${row.weight},${row.sleep||''},,,,,,7DayAvg,${row.avg7 ? row.avg7.toFixed(1) : ''},\n`;
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1738,6 +1751,66 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('CSV exported for Excel!');
+    }
+
+    function backupAllData() {
+      try {
+        const payload = {
+          app: 'Iron & Macro Tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `iron_macro_backup_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup file saved to Downloads!');
+      } catch (e) {
+        showToast('Could not create backup file');
+      }
+    }
+
+    function triggerRestoreBackup() {
+      const input = document.getElementById('restore-file-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const restored = parsed && parsed.data ? parsed.data : parsed;
+          if (!restored || typeof restored !== 'object' || (!restored.workouts && !restored.weighins)) {
+            showToast('Invalid backup file');
+            return;
+          }
+          openConfirmModal(
+            'Restore From Backup?',
+            'This will replace your current workouts, deload weeks, weigh-ins, and diet settings with the data from this backup file.',
+            () => {
+              state = { ...getDefaultState(), ...restored };
+              saveState();
+              renderApp();
+              showToast('Backup restored successfully!');
+            }
+          );
+        } catch (err) {
+          showToast('Could not read backup file');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function confirmLoadSample() {
@@ -1899,7 +1972,8 @@
         const manifest = {
           name: 'Iron & Macro Tracker',
           short_name: 'Iron & Macro',
-          start_url: '.',
+          start_url: window.location.href,
+          scope: window.location.href.replace(/[^/]*$/, ''),
           display: 'standalone',
           background_color: '#070b14',
           theme_color: '#070b14',
